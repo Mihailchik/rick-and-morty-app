@@ -24,7 +24,7 @@ void main() {
 class MyApp extends StatelessWidget {
   final CharacterRepository repository;
 
-  const MyApp({Key? key, required this.repository}) : super(key: key);
+  const MyApp({super.key, required this.repository});
 
   @override
   Widget build(BuildContext context) {
@@ -44,16 +44,18 @@ class MyApp extends StatelessWidget {
             theme: ThemeData(
               brightness: Brightness.light,
               primarySwatch: Colors.grey,
-              scaffoldBackgroundColor: const Color(0xFFF5F5F7),
+              scaffoldBackgroundColor:
+                  const Color(0xFFF5F5F7), // Фон страниц (светло-серый)
 
-              fontFamily: 'SF Pro', // Глобально
+              fontFamily: 'SF Pro',
 
               appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.transparent,
+                backgroundColor: Color(0xFFF5F5F7), // Такой же как фон!
+                surfaceTintColor:
+                    Colors.transparent, // Убираем оттенок Material 3
                 elevation: 0,
                 centerTitle: true,
                 titleTextStyle: TextStyle(
-                  // Стиль заголовка AppBar
                   color: Color(0xFF595959),
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
@@ -63,6 +65,8 @@ class MyApp extends StatelessWidget {
               ),
 
               bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+                backgroundColor: Color(0xFFF5F5F7), // Такой же как фон!
+                elevation: 0, // Плоский, без тени (как в iOS настройках)
                 selectedItemColor: Color(0xFF595959),
                 unselectedItemColor: Color(0xFFB2B2B2),
                 selectedLabelStyle: TextStyle(
@@ -75,6 +79,7 @@ class MyApp extends StatelessWidget {
                   letterSpacing: -0.40,
                   fontSize: 12,
                 ),
+                type: BottomNavigationBarType.fixed,
               ),
             ),
 
@@ -82,10 +87,13 @@ class MyApp extends StatelessWidget {
             darkTheme: ThemeData(
               brightness: Brightness.dark,
               primarySwatch: Colors.grey,
-              scaffoldBackgroundColor: const Color(0xFF121212),
+              scaffoldBackgroundColor: const Color(0xFF121212), // Фон темный
+
               fontFamily: 'SF Pro',
+
               appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.transparent,
+                backgroundColor: Color(0xFF121212), // Совпадает с фоном
+                surfaceTintColor: Colors.transparent,
                 elevation: 0,
                 centerTitle: true,
                 titleTextStyle: TextStyle(
@@ -96,7 +104,10 @@ class MyApp extends StatelessWidget {
                 ),
                 iconTheme: IconThemeData(color: Colors.white),
               ),
+
               bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+                backgroundColor: Color(0xFF121212), // Совпадает с фоном
+                elevation: 0,
                 selectedItemColor: Colors.white,
                 unselectedItemColor: Colors.grey,
                 selectedLabelStyle: TextStyle(
@@ -109,6 +120,7 @@ class MyApp extends StatelessWidget {
                   letterSpacing: -0.40,
                   fontSize: 12,
                 ),
+                type: BottomNavigationBarType.fixed,
               ),
             ),
 

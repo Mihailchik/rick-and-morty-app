@@ -6,7 +6,7 @@ import '../widgets/character_card.dart';
 import '../widgets/skeleton_card.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -76,11 +76,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Consumer<CharacterProvider>(
         builder: (context, provider, child) {
-          // 1. Загрузка + Пусто = Скелетоны
           if (provider.characters.isEmpty && provider.isLoading) {
             return GridView.builder(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 childAspectRatio: 0.62,
                 crossAxisSpacing: 16,
@@ -91,7 +90,6 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          // 2. Ошибка + Пусто = Красивый экран ошибки
           if (provider.characters.isEmpty && provider.error != null) {
             return Center(
               child: Padding(
@@ -102,6 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
+                        // ignore: deprecated_member_use
                         color: Colors.grey.withOpacity(0.1),
                         shape: BoxShape.circle,
                       ),
@@ -169,14 +168,13 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
 
-          // 3. Контент
           return RefreshIndicator(
             onRefresh: () => provider.loadCharacters(refresh: true),
             color: const Color(0xFF595959),
             child: GridView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 childAspectRatio: 0.62,
                 crossAxisSpacing: 16,

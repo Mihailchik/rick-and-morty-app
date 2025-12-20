@@ -5,7 +5,7 @@ import 'favorites_screen.dart';
 import 'home_screen.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({Key? key}) : super(key: key);
+  const MainScreen({super.key});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -37,14 +37,13 @@ class _MainScreenState extends State<MainScreen> {
             context.read<FavoritesProvider>().loadFavorites();
           }
         },
-        // Используем Rounded иконки для соответствия стилю
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.people_alt_rounded), // Новая иконка "Персонажи"
+            icon: Icon(Icons.people_alt_rounded),
             label: 'Characters',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.star_rounded), // Rounded звезда
+            icon: Icon(Icons.star_rounded),
             label: 'Favorites',
           ),
         ],

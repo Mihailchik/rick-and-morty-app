@@ -7,36 +7,31 @@ class CharacterCard extends StatelessWidget {
   final VoidCallback onFavoriteToggle;
 
   const CharacterCard({
-    Key? key,
+    super.key,
     required this.character,
     required this.onFavoriteToggle,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Темная тема: меняем цвета на инвертированные
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final backgroundColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
 
-    // Headline Style (Name)
     final headlineStyle = TextStyle(
       color: isDark ? Colors.white : const Color(0xFF595959),
       fontSize: 17,
-      fontFamily:
-          'SF Pro', // Можно убрать если нет файла, но оставим как "пожелание"
+      fontFamily: 'SF Pro',
       fontWeight: FontWeight.w700,
       height: 1.1,
       letterSpacing: -0.40,
     );
 
-    // Base Style (Secondary info)
     final baseStyle = TextStyle(
-      color:
-          isDark ? Colors.grey[400] : const Color(0xFFB2B2B2), // Тот самый цвет
-      fontSize: 12, // Уменьшенный размер
+      color: isDark ? Colors.grey[400] : const Color(0xFFB2B2B2),
+      fontSize: 12,
       fontFamily: 'SF Pro',
-      fontWeight: FontWeight.w700, // Жирный, как просили
+      fontWeight: FontWeight.w700,
       height: 1.2,
       letterSpacing: -0.40,
     );
@@ -47,11 +42,11 @@ class CharacterCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
         ),
-        shadows: [
+        shadows: const [
           BoxShadow(
-            color: const Color(0x0C000000),
+            color: Color(0x0C000000),
             blurRadius: 50,
-            offset: const Offset(0, 20),
+            offset: Offset(0, 20),
             spreadRadius: 0,
           )
         ],
@@ -63,7 +58,6 @@ class CharacterCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Картинка
                 Expanded(
                   flex: 4,
                   child: CachedNetworkImage(
@@ -77,7 +71,6 @@ class CharacterCard extends StatelessWidget {
                         const Icon(Icons.error),
                   ),
                 ),
-                // Контент
                 Expanded(
                   flex: 3,
                   child: Padding(
@@ -87,7 +80,6 @@ class CharacterCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Имя и Статус
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -105,7 +97,7 @@ class CharacterCard extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     '${character.status} • ${character.species}',
-                                    style: baseStyle, // Применяем новый стиль
+                                    style: baseStyle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -114,15 +106,12 @@ class CharacterCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        // Доп инфо
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Origin: ${character.origin}',
-                              style: baseStyle.copyWith(
-                                  fontSize:
-                                      11), // Чуть меньше для совсем мелких деталей
+                              style: baseStyle.copyWith(fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -141,7 +130,6 @@ class CharacterCard extends StatelessWidget {
                 ),
               ],
             ),
-            // Кнопка Лайка
             Positioned(
               top: 12,
               right: 12,
@@ -151,10 +139,12 @@ class CharacterCard extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
+                      // ignore: deprecated_member_use
                       color: Colors.white.withOpacity(0.9),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
+                          // ignore: deprecated_member_use
                           color: Colors.black.withOpacity(0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
@@ -164,8 +154,6 @@ class CharacterCard extends StatelessWidget {
                     character.isFavorite
                         ? Icons.star_rounded
                         : Icons.star_outline_rounded,
-                    // Активная звезда: Темный в светлой теме, Светлый в темной
-                    // Неактивная: Серый
                     color: character.isFavorite
                         ? (isDark ? Colors.white : const Color(0xFF595959))
                         : Colors.grey[400],
@@ -180,18 +168,20 @@ class CharacterCard extends StatelessWidget {
     );
   }
 
-  // Исправленный метод
   Widget _buildStatusDot(String status) {
-    Color color = Colors.grey; // Значение по умолчанию
+    Color color;
     switch (status.toLowerCase()) {
       case 'alive':
-        color = const Color(0xFF00C853);
+        color:
+        const Color(0xFF00C853);
         break;
       case 'dead':
-        color = const Color(0xFFFF3D00);
+        color:
+        const Color(0xFFFF3D00);
         break;
       default:
-        color = const Color(0xFFB0BEC5);
+        color:
+        const Color(0xFFB0BEC5);
     }
 
     return Container(
@@ -200,6 +190,7 @@ class CharacterCard extends StatelessWidget {
       decoration:
           BoxDecoration(color: color, shape: BoxShape.circle, boxShadow: [
         BoxShadow(
+          // ignore: deprecated_member_use
           color: color.withOpacity(0.4),
           blurRadius: 4,
           spreadRadius: 1,

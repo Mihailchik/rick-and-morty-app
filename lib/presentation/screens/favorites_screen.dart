@@ -6,7 +6,7 @@ import '../providers/theme_provider.dart';
 import '../widgets/character_card.dart';
 
 class FavoritesScreen extends StatefulWidget {
-  const FavoritesScreen({Key? key}) : super(key: key);
+  const FavoritesScreen({super.key});
 
   @override
   State<FavoritesScreen> createState() => _FavoritesScreenState();
@@ -26,7 +26,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Favorites'), // Стиль из темы
+        title: const Text('Favorites'),
         actions: [
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {
@@ -71,14 +71,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   Icon(Icons.favorite_border_rounded,
                       size: 64, color: Colors.grey[400]),
                   const SizedBox(height: 16),
-                  // Применяем наш фирменный стиль
                   Text(
                     'No favorites yet',
                     style: TextStyle(
                       fontSize: 18,
                       color: Colors.grey[500],
-                      fontWeight: FontWeight.w700, // Жирный
-                      letterSpacing: -0.40, // Трекинг
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.40,
                       fontFamily: 'SF Pro',
                     ),
                   ),
@@ -89,7 +88,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
           return GridView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               childAspectRatio: 0.62,
               crossAxisSpacing: 16,

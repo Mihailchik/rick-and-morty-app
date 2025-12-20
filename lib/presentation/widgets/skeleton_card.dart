@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class SkeletonCard extends StatefulWidget {
-  const SkeletonCard({Key? key}) : super(key: key);
+  const SkeletonCard({super.key});
 
   @override
   State<SkeletonCard> createState() => _SkeletonCardState();
@@ -33,7 +33,6 @@ class _SkeletonCardState extends State<SkeletonCard>
 
   @override
   Widget build(BuildContext context) {
-    // Используем Opacity для эффекта мерцания
     return FadeTransition(
       opacity: _animation,
       child: Container(
@@ -42,28 +41,27 @@ class _SkeletonCardState extends State<SkeletonCard>
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
-          shadows: [
+          shadows: const [
             BoxShadow(
-              color: const Color(0x0C000000),
+              color: Color(0x0C000000),
               blurRadius: 20,
-              offset: const Offset(0, 10),
+              offset: Offset(0, 10),
             )
           ],
         ),
         child: Column(
           children: [
-            // Skeleton Image
             Expanded(
               flex: 4,
               child: Container(
                 decoration: BoxDecoration(
+                  // ignore: deprecated_member_use
                   color: Colors.grey.withOpacity(0.1),
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(28)),
                 ),
               ),
             ),
-            // Skeleton Text
             Expanded(
               flex: 3,
               child: Padding(
@@ -75,6 +73,7 @@ class _SkeletonCardState extends State<SkeletonCard>
                       width: double.infinity,
                       height: 18,
                       decoration: BoxDecoration(
+                        // ignore: deprecated_member_use
                         color: Colors.grey.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -84,6 +83,7 @@ class _SkeletonCardState extends State<SkeletonCard>
                       width: 100,
                       height: 12,
                       decoration: BoxDecoration(
+                        // ignore: deprecated_member_use
                         color: Colors.grey.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
