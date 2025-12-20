@@ -28,24 +28,11 @@ class CharacterRepository {
     }
   }
 
-  // Legacy (можно оставить или убрать, но мы уже перешли на новую схему)
-  Future<List<Character>> getCharacters(int page) async {
-    // В старой логике это был Network First.
-    // Но теперь провайдер вызывает getCached / getRemote сам.
-    // Оставлю заглушку
-    return await getRemoteCharacters(page);
-  }
-
   Future<void> setFavorite(int id, bool isFavorite) async {
     await _dbHelper.toggleFavorite(id, isFavorite);
   }
 
   Future<List<Character>> getFavorites() async {
     return await _dbHelper.getFavorites();
-  }
-
-  // DEBUG
-  Future<void> clearCache() async {
-    await _dbHelper.clearDB();
   }
 }

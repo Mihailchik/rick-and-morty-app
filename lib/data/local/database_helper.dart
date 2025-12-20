@@ -41,8 +41,6 @@ class DatabaseHelper {
     ''');
   }
 
-  // --- CRUD Methods ---
-
   Future<void> insertCharacter(Character character) async {
     final db = await instance.database;
 
@@ -105,11 +103,5 @@ class DatabaseHelper {
       where: 'id = ?',
       whereArgs: [id],
     );
-  }
-
-  // DEBUG: Полная очистка
-  Future<void> clearDB() async {
-    final db = await instance.database;
-    await db.delete('characters');
   }
 }

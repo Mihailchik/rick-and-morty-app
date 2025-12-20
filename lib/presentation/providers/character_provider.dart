@@ -33,7 +33,6 @@ class CharacterProvider extends ChangeNotifier {
     if (_characters.isEmpty) notifyListeners();
 
     try {
-      // --- Cache First ---
       if (_page == 1 && !refresh) {
         final cached = await _repository.getCachedCharacters(_page);
         if (cached.isNotEmpty) {
@@ -42,7 +41,6 @@ class CharacterProvider extends ChangeNotifier {
         }
       }
 
-      // --- Network ---
       final remoteCharacters = await _repository.getRemoteCharacters(_page);
 
       if (remoteCharacters.isEmpty) {
@@ -58,7 +56,7 @@ class CharacterProvider extends ChangeNotifier {
     } catch (e) {
       _error = e.toString();
 
-      // Fallback
+      // Offline support: try to load next page from cache if network fails
       if (_characters.isNotEmpty) {
         try {
           final cachedFallback = await _repository.getCachedCharacters(_page);
@@ -103,19 +101,5 @@ class CharacterProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
-  }
-
-  // DEBUG: Сброс
-  Future<void> debugClearAndReload() async {
-    _characters = [];
-    _page = 1;
-    _hasMore = true;
-    _error = null;
-    notifyListeners(); // Очистили экран
-
-    await _repository.clearCache(); // Удалили БД
-
-    // Запускаем загрузку (она увидит пустой кэш и покажет Скелетон, а потом подтянет сеть)
-    loadCharacters();
   }
 }
