@@ -169,19 +169,14 @@ class CharacterCard extends StatelessWidget {
   }
 
   Widget _buildStatusDot(String status) {
-    Color color;
+    Color color = const Color(0xFFB0BEC5); // Default grey
     switch (status.toLowerCase()) {
       case 'alive':
-        color:
-        const Color(0xFF00C853);
+        color = const Color(0xFF00C853);
         break;
       case 'dead':
-        color:
-        const Color(0xFFFF3D00);
+        color = const Color(0xFFFF3D00);
         break;
-      default:
-        color:
-        const Color(0xFFB0BEC5);
     }
 
     return Container(

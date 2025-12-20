@@ -45,18 +45,16 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Rick and Morty'),
         actions: [
+          // TODO: Uncomment for debugging: Button to clear DB
+          /*
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
             tooltip: 'Clear DB & Reload',
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text('Clearing Database...'),
-                    duration: Duration(milliseconds: 500)),
-              );
               context.read<CharacterProvider>().debugClearAndReload();
             },
           ),
+          */
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {
               return IconButton(
