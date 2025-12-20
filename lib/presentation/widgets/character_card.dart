@@ -150,14 +150,30 @@ class CharacterCard extends StatelessWidget {
                           offset: const Offset(0, 4),
                         )
                       ]),
-                  child: Icon(
-                    character.isFavorite
-                        ? Icons.star_rounded
-                        : Icons.star_outline_rounded,
-                    color: character.isFavorite
-                        ? (isDark ? Colors.white : const Color(0xFF595959))
-                        : Colors.grey[400],
-                    size: 22,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    transitionBuilder:
+                        (Widget child, Animation<double> animation) {
+                      return ScaleTransition(
+                        scale: CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.elasticOut, // Эффект пружины
+                          reverseCurve: Curves.easeIn,
+                        ),
+                        child: child,
+                      );
+                    },
+                    child: Icon(
+                      character.isFavorite
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      // Важно: ключ нужен, чтобы Flutter понял, что иконка сменилась
+                      key: ValueKey<bool>(character.isFavorite),
+                      color: character.isFavorite
+                          ? (isDark ? Colors.white : const Color(0xFF595959))
+                          : Colors.grey[400],
+                      size: 22,
+                    ),
                   ),
                 ),
               ),
