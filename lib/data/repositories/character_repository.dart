@@ -10,29 +10,42 @@ class CharacterRepository {
   CharacterRepository({
     required ApiService apiService,
     required DatabaseHelper dbHelper,
-  }) : _apiService = apiService,
-       _dbHelper = dbHelper;
+  })  : _apiService = apiService,
+        _dbHelper = dbHelper;
 
-  Future<List<Character>> getCharacters(int page) async {
+  Future<List<Character>> getCachedCharacters(int page) async {
+    return await _dbHelper.getCharacters(limit: 20, offset: (page - 1) * 20);
+  }
+
+  Future<List<Character>> getRemoteCharacters(int page) async {
     try {
       final remoteCharacters = await _apiService.fetchCharacters(page);
       await _dbHelper.insertBatch(remoteCharacters);
       return await _dbHelper.getCharacters(limit: 20, offset: (page - 1) * 20);
     } catch (e) {
-      debugPrint('Repository: Network failed ($e), falling back to Cache');
-      return await _dbHelper.getCharacters(limit: 20, offset: (page - 1) * 20);
+      debugPrint('Repository: Remote fetch failed: $e');
+      rethrow;
     }
   }
 
-  // Обновленный метод: принимает явно состояние, которое нужно установить
+  // Legacy (можно оставить или убрать, но мы уже перешли на новую схему)
+  Future<List<Character>> getCharacters(int page) async {
+    // В старой логике это был Network First.
+    // Но теперь провайдер вызывает getCached / getRemote сам.
+    // Оставлю заглушку
+    return await getRemoteCharacters(page);
+  }
+
   Future<void> setFavorite(int id, bool isFavorite) async {
     await _dbHelper.toggleFavorite(id, isFavorite);
   }
 
-  // Старый метод для совместимости, но лучше использовать setFavorite
-  // Удаляем, чтобы не путаться.
-
   Future<List<Character>> getFavorites() async {
     return await _dbHelper.getFavorites();
+  }
+
+  // DEBUG
+  Future<void> clearCache() async {
+    await _dbHelper.clearDB();
   }
 }

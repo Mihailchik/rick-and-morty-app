@@ -79,6 +79,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       color: Colors.grey[500],
                       fontWeight: FontWeight.w700, // Жирный
                       letterSpacing: -0.40, // Трекинг
+                      fontFamily: 'SF Pro',
                     ),
                   ),
                 ],

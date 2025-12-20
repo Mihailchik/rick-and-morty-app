@@ -20,9 +20,9 @@ class CharacterProvider extends ChangeNotifier {
 
   Future<void> loadCharacters({bool refresh = false}) async {
     if (_isLoading) return;
+
     if (refresh) {
       _page = 1;
-      _characters = [];
       _hasMore = true;
       _error = null;
     }
@@ -30,19 +30,55 @@ class CharacterProvider extends ChangeNotifier {
     if (!_hasMore) return;
 
     _isLoading = true;
-    notifyListeners();
+    if (_characters.isEmpty) notifyListeners();
 
     try {
-      final newCharacters = await _repository.getCharacters(_page);
+      // --- Cache First ---
+      if (_page == 1 && !refresh) {
+        final cached = await _repository.getCachedCharacters(_page);
+        if (cached.isNotEmpty) {
+          _characters = List.from(cached);
+          notifyListeners();
+        }
+      }
 
-      if (newCharacters.isEmpty) {
+      // --- Network ---
+      final remoteCharacters = await _repository.getRemoteCharacters(_page);
+
+      if (remoteCharacters.isEmpty) {
         _hasMore = false;
       } else {
-        _characters.addAll(newCharacters);
+        if (_page == 1) {
+          _characters = remoteCharacters;
+        } else {
+          _characters.addAll(remoteCharacters);
+        }
         _page++;
       }
     } catch (e) {
       _error = e.toString();
+
+      // Fallback
+      if (_characters.isNotEmpty) {
+        try {
+          final cachedFallback = await _repository.getCachedCharacters(_page);
+          if (cachedFallback.isNotEmpty) {
+            _error = null;
+            if (_page == 1) {
+              _characters = cachedFallback;
+            } else {
+              final newIds = cachedFallback.map((e) => e.id).toSet();
+              final currentIds = _characters.map((e) => e.id).toSet();
+              if (!newIds.every((id) => currentIds.contains(id))) {
+                _characters.addAll(cachedFallback);
+              }
+            }
+            _page++;
+          } else {
+            if (_page > 1) _hasMore = false;
+          }
+        } catch (_) {}
+      }
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -52,14 +88,9 @@ class CharacterProvider extends ChangeNotifier {
   Future<void> toggleFavorite(Character character) async {
     final index = _characters.indexWhere((c) => c.id == character.id);
     if (index != -1) {
-      // 1. Вычисляем новое состояние
       final newStatus = !character.isFavorite;
-
-      // 2. Обновляем в памяти (Optimistic Update)
       _characters[index].isFavorite = newStatus;
       notifyListeners();
-
-      // 3. Отправляем в БД уже вычисленное значение
       await _repository.setFavorite(character.id, newStatus);
     }
   }
@@ -72,5 +103,19 @@ class CharacterProvider extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  // DEBUG: Сброс
+  Future<void> debugClearAndReload() async {
+    _characters = [];
+    _page = 1;
+    _hasMore = true;
+    _error = null;
+    notifyListeners(); // Очистили экран
+
+    await _repository.clearCache(); // Удалили БД
+
+    // Запускаем загрузку (она увидит пустой кэш и покажет Скелетон, а потом подтянет сеть)
+    loadCharacters();
   }
 }

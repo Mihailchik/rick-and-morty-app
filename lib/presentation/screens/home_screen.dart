@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/character_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/character_card.dart';
-import '../widgets/skeleton_card.dart'; // Импорт
+import '../widgets/skeleton_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -41,12 +41,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-          Theme.of(context).scaffoldBackgroundColor, // Берем из глобальной темы
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Rick and Morty'),
-        // Стили уже заданы в main.dart
         actions: [
+          IconButton(
+            icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+            tooltip: 'Clear DB & Reload',
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text('Clearing Database...'),
+                    duration: Duration(milliseconds: 500)),
+              );
+              context.read<CharacterProvider>().debugClearAndReload();
+            },
+          ),
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {
               return IconButton(
@@ -66,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Consumer<CharacterProvider>(
         builder: (context, provider, child) {
-          // Если список пуст и идет загрузка - показываем Скелетоны
+          // 1. Загрузка + Пусто = Скелетоны
           if (provider.characters.isEmpty && provider.isLoading) {
             return GridView.builder(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -76,38 +86,93 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 20,
               ),
-              itemCount: 6, // 6 скелетонов
+              itemCount: 6,
               itemBuilder: (context, index) => const SkeletonCard(),
             );
           }
 
+          // 2. Ошибка + Пусто = Красивый экран ошибки
           if (provider.characters.isEmpty && provider.error != null) {
             return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Error: ${provider.error}',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700), // Наш стиль
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
+              child: Padding(
+                padding: const EdgeInsets.all(32.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.wifi_off_rounded,
+                          size: 48, color: Colors.grey[500]),
                     ),
-                    onPressed: () => provider.loadCharacters(refresh: true),
-                    child: const Text('Retry'),
-                  ),
-                ],
+                    const SizedBox(height: 24),
+                    Text(
+                      'Oops, something went wrong',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.40,
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
+                        fontFamily: 'SF Pro',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      provider.error.toString().replaceFirst('Exception: ', ''),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey[500],
+                        fontWeight: FontWeight.w500,
+                        fontFamily: 'SF Pro',
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white
+                                  : const Color(0xFF1E1E1E),
+                          foregroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.black
+                                  : Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          elevation: 0,
+                        ),
+                        onPressed: () => provider.loadCharacters(refresh: true),
+                        child: const Text(
+                          'Try Again',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.40,
+                            fontFamily: 'SF Pro',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }
 
+          // 3. Контент
           return RefreshIndicator(
             onRefresh: () => provider.loadCharacters(refresh: true),
-            color: const Color(0xFF595959), // Цвет индикатора
+            color: const Color(0xFF595959),
             child: GridView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -121,7 +186,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   provider.characters.length + (provider.hasMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == provider.characters.length) {
-                  // Нижний лоадер при пагинации
                   return const Center(
                       child: Padding(
                           padding: EdgeInsets.all(16.0),

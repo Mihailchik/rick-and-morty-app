@@ -10,9 +10,7 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB(
-      'rick_and_morty_v2.db',
-    ); // Поменял имя файла для чистого старта
+    _database = await _initDB('rick_and_morty_v2.db');
     return _database!;
   }
 
@@ -20,7 +18,11 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
 
-    return await openDatabase(path, version: 1, onCreate: _createDB);
+    return await openDatabase(
+      path,
+      version: 1,
+      onCreate: _createDB,
+    );
   }
 
   Future _createDB(Database db, int version) async {
@@ -39,8 +41,9 @@ class DatabaseHelper {
     ''');
   }
 
+  // --- CRUD Methods ---
+
   Future<void> insertCharacter(Character character) async {
-    // try {
     final db = await instance.database;
 
     final existing = await db.query(
@@ -63,20 +66,16 @@ class DatabaseHelper {
     } else {
       await db.insert('characters', character.toMap());
     }
-    // } catch (e) { print(e); }
   }
 
   Future<void> insertBatch(List<Character> characters) async {
-    // В реальном проекте здесь нужна транзакция, но для тестового ок.
     for (var char in characters) {
       await insertCharacter(char);
     }
   }
 
-  Future<List<Character>> getCharacters({
-    int limit = 20,
-    int offset = 0,
-  }) async {
+  Future<List<Character>> getCharacters(
+      {int limit = 20, int offset = 0}) async {
     final db = await instance.database;
     final result = await db.query(
       'characters',
@@ -106,5 +105,11 @@ class DatabaseHelper {
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  // DEBUG: Полная очистка
+  Future<void> clearDB() async {
+    final db = await instance.database;
+    await db.delete('characters');
   }
 }
