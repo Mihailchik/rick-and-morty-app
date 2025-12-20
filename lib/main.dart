@@ -40,28 +40,76 @@ class MyApp extends StatelessWidget {
             title: 'Rick and Morty',
             debugShowCheckedModeBanner: false,
 
-            // Светлая тема
+            // --- LIGHT THEME ---
             theme: ThemeData(
-              primarySwatch: Colors.green,
               brightness: Brightness.light,
+              primarySwatch: Colors.grey,
+              scaffoldBackgroundColor: const Color(0xFFF5F5F7),
+
+              fontFamily: 'SF Pro', // Глобально
+
               appBarTheme: const AppBarTheme(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                elevation: 1,
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                centerTitle: true,
+                titleTextStyle: TextStyle(
+                  // Стиль заголовка AppBar
+                  color: Color(0xFF595959),
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.40,
+                ),
+                iconTheme: IconThemeData(color: Color(0xFF595959)),
               ),
-              scaffoldBackgroundColor: Colors.grey[100],
+
+              bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+                selectedItemColor: Color(0xFF595959),
+                unselectedItemColor: Color(0xFFB2B2B2),
+                selectedLabelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.40,
+                  fontSize: 12,
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.40,
+                  fontSize: 12,
+                ),
+              ),
             ),
 
-            // Темная тема
+            // --- DARK THEME ---
             darkTheme: ThemeData(
               brightness: Brightness.dark,
-              primarySwatch: Colors.green,
+              primarySwatch: Colors.grey,
               scaffoldBackgroundColor: const Color(0xFF121212),
+              fontFamily: 'SF Pro',
               appBarTheme: const AppBarTheme(
-                backgroundColor: Color(0xFF1F1F1F),
+                backgroundColor: Colors.transparent,
                 elevation: 0,
+                centerTitle: true,
+                titleTextStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.40,
+                ),
+                iconTheme: IconThemeData(color: Colors.white),
               ),
-              cardColor: const Color(0xFF1E1E1E),
+              bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+                selectedItemColor: Colors.white,
+                unselectedItemColor: Colors.grey,
+                selectedLabelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.40,
+                  fontSize: 12,
+                ),
+                unselectedLabelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.40,
+                  fontSize: 12,
+                ),
+              ),
             ),
 
             themeMode: themeProvider.themeMode,

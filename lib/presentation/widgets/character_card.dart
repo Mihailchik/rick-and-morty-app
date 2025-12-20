@@ -14,138 +14,197 @@ class CharacterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Картинка (немного уменьшим высоту, чтобы влез текст)
-              Expanded(
-                flex: 3,
-                child: CachedNetworkImage(
-                  imageUrl: character.image,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    color: Colors.grey[300],
-                    child: const Center(child: CircularProgressIndicator()),
+    // Темная тема: меняем цвета на инвертированные
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final backgroundColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+
+    // Headline Style (Name)
+    final headlineStyle = TextStyle(
+      color: isDark ? Colors.white : const Color(0xFF595959),
+      fontSize: 17,
+      fontFamily:
+          'SF Pro', // Можно убрать если нет файла, но оставим как "пожелание"
+      fontWeight: FontWeight.w700,
+      height: 1.1,
+      letterSpacing: -0.40,
+    );
+
+    // Base Style (Secondary info)
+    final baseStyle = TextStyle(
+      color:
+          isDark ? Colors.grey[400] : const Color(0xFFB2B2B2), // Тот самый цвет
+      fontSize: 12, // Уменьшенный размер
+      fontFamily: 'SF Pro',
+      fontWeight: FontWeight.w700, // Жирный, как просили
+      height: 1.2,
+      letterSpacing: -0.40,
+    );
+
+    return Container(
+      decoration: ShapeDecoration(
+        color: backgroundColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
+        shadows: [
+          BoxShadow(
+            color: const Color(0x0C000000),
+            blurRadius: 50,
+            offset: const Offset(0, 20),
+            spreadRadius: 0,
+          )
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Картинка
+                Expanded(
+                  flex: 4,
+                  child: CachedNetworkImage(
+                    imageUrl: character.image,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Container(
+                      color: isDark ? Colors.grey[800] : Colors.grey[200],
+                      child: const Center(child: CircularProgressIndicator()),
+                    ),
+                    errorWidget: (context, url, error) =>
+                        const Icon(Icons.error),
                   ),
-                  errorWidget: (context, url, error) => const Icon(Icons.error),
                 ),
-              ),
-              // Информация
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            character.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14, // Поменьше шрифт
+                // Контент
+                Expanded(
+                  flex: 3,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 12.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Имя и Статус
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              character.name,
+                              style: headlineStyle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              _buildStatusDot(character.status),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  '${character.status} - ${character.species}',
-                                  style: TextStyle(
-                                    color: Colors.grey[600],
-                                    fontSize: 11,
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                _buildStatusDot(character.status),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '${character.status} • ${character.species}',
+                                    style: baseStyle, // Применяем новый стиль
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      // Дополнительные поля (меньшим шрифтом)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'From: ${character.origin}',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              color: Colors.grey,
+                              ],
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            'Loc: ${character.location}',
-                            style: const TextStyle(
-                              fontSize: 10,
-                              color: Colors.grey,
+                          ],
+                        ),
+                        // Доп инфо
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Origin: ${character.origin}',
+                              style: baseStyle.copyWith(
+                                  fontSize:
+                                      11), // Чуть меньше для совсем мелких деталей
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ],
+                            const SizedBox(height: 2),
+                            Text(
+                              'Loc: ${character.location}',
+                              style: baseStyle.copyWith(fontSize: 11),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          Positioned(
-            top: 4,
-            right: 4,
-            child: CircleAvatar(
-              backgroundColor: Colors.white70,
-              radius: 16,
-              child: IconButton(
-                icon: Icon(
-                  character.isFavorite ? Icons.star : Icons.star_border,
-                  color: character.isFavorite ? Colors.orange : Colors.grey,
-                  size: 18,
+              ],
+            ),
+            // Кнопка Лайка
+            Positioned(
+              top: 12,
+              right: 12,
+              child: GestureDetector(
+                onTap: onFavoriteToggle,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.9),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        )
+                      ]),
+                  child: Icon(
+                    character.isFavorite
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    // Активная звезда: Темный в светлой теме, Светлый в темной
+                    // Неактивная: Серый
+                    color: character.isFavorite
+                        ? (isDark ? Colors.white : const Color(0xFF595959))
+                        : Colors.grey[400],
+                    size: 22,
+                  ),
                 ),
-                onPressed: onFavoriteToggle,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
+  // Исправленный метод
   Widget _buildStatusDot(String status) {
-    Color color;
+    Color color = Colors.grey; // Значение по умолчанию
     switch (status.toLowerCase()) {
       case 'alive':
-        color = Colors.green;
+        color = const Color(0xFF00C853);
         break;
       case 'dead':
-        color = Colors.red;
+        color = const Color(0xFFFF3D00);
         break;
       default:
-        color = Colors.grey;
+        color = const Color(0xFFB0BEC5);
     }
+
     return Container(
-      width: 6,
-      height: 6,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      width: 8,
+      height: 8,
+      decoration:
+          BoxDecoration(color: color, shape: BoxShape.circle, boxShadow: [
+        BoxShadow(
+          color: color.withOpacity(0.4),
+          blurRadius: 4,
+          spreadRadius: 1,
+        )
+      ]),
     );
   }
 }

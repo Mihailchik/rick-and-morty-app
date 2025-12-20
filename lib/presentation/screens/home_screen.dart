@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/character_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/character_card.dart';
+import '../widgets/skeleton_card.dart'; // Импорт
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -40,18 +41,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor:
+          Theme.of(context).scaffoldBackgroundColor, // Берем из глобальной темы
       appBar: AppBar(
         title: const Text('Rick and Morty'),
-        centerTitle: true,
+        // Стили уже заданы в main.dart
         actions: [
-          // Кнопка смены темы
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {
               return IconButton(
                 icon: Icon(
                   themeProvider.themeMode == ThemeMode.dark
-                      ? Icons.light_mode
-                      : Icons.dark_mode,
+                      ? Icons.light_mode_rounded
+                      : Icons.dark_mode_rounded,
                 ),
                 onPressed: () {
                   final isDark = themeProvider.themeMode == ThemeMode.dark;
@@ -64,47 +66,66 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: Consumer<CharacterProvider>(
         builder: (context, provider, child) {
-          if (provider.characters.isEmpty) {
-            if (provider.isLoading) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (provider.error != null) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('Error: ${provider.error}'),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () => provider.loadCharacters(refresh: true),
-                      child: const Text('Retry'),
+          // Если список пуст и идет загрузка - показываем Скелетоны
+          if (provider.characters.isEmpty && provider.isLoading) {
+            return GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.62,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 20,
+              ),
+              itemCount: 6, // 6 скелетонов
+              itemBuilder: (context, index) => const SkeletonCard(),
+            );
+          }
+
+          if (provider.characters.isEmpty && provider.error != null) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Error: ${provider.error}',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700), // Наш стиль
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
                     ),
-                  ],
-                ),
-              );
-            }
+                    onPressed: () => provider.loadCharacters(refresh: true),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
           }
 
           return RefreshIndicator(
             onRefresh: () => provider.loadCharacters(refresh: true),
+            color: const Color(0xFF595959), // Цвет индикатора
             child: GridView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.all(8),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 0.65, // Увеличил высоту для новых полей
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
+                childAspectRatio: 0.62,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 20,
               ),
               itemCount:
                   provider.characters.length + (provider.hasMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == provider.characters.length) {
+                  // Нижний лоадер при пагинации
                   return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
+                      child: Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: CircularProgressIndicator()));
                 }
 
                 final character = provider.characters[index];

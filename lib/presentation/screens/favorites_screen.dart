@@ -24,11 +24,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Favorites'),
-        centerTitle: true,
+        title: const Text('Favorites'), // Стиль из темы
         actions: [
-          // Кнопка темы
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, _) {
               return IconButton(
@@ -36,20 +35,19 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   final isDark = themeProvider.themeMode == ThemeMode.dark;
                   themeProvider.toggleTheme(!isDark);
                 },
-                icon: Icon(
-                  themeProvider.themeMode == ThemeMode.dark
-                      ? Icons.light_mode
-                      : Icons.dark_mode,
-                ),
+                icon: Icon(themeProvider.themeMode == ThemeMode.dark
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded),
               );
             },
           ),
-          // Кнопка сортировки
           PopupMenuButton<SortOption>(
             onSelected: (option) {
               context.read<FavoritesProvider>().setSortOption(option);
             },
-            icon: const Icon(Icons.sort),
+            icon: const Icon(Icons.sort_rounded),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             itemBuilder: (context) => [
               const PopupMenuItem(
                 value: SortOption.name,
@@ -66,16 +64,35 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       body: Consumer<FavoritesProvider>(
         builder: (context, provider, child) {
           if (provider.favorites.isEmpty) {
-            return const Center(child: Text('No favorites yet'));
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.favorite_border_rounded,
+                      size: 64, color: Colors.grey[400]),
+                  const SizedBox(height: 16),
+                  // Применяем наш фирменный стиль
+                  Text(
+                    'No favorites yet',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.grey[500],
+                      fontWeight: FontWeight.w700, // Жирный
+                      letterSpacing: -0.40, // Трекинг
+                    ),
+                  ),
+                ],
+              ),
+            );
           }
 
           return GridView.builder(
-            padding: const EdgeInsets.all(8),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              childAspectRatio: 0.65, // Match main screen
-              crossAxisSpacing: 8,
-              mainAxisSpacing: 8,
+              childAspectRatio: 0.62,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 20,
             ),
             itemCount: provider.favorites.length,
             itemBuilder: (context, index) {
@@ -84,12 +101,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 character: character,
                 onFavoriteToggle: () {
                   provider.removeFavorite(character);
-                  // Sync logic with Home Screen
-                  // Важно: здесь мы ставим fav=false, но метод называется setFavoriteLocally
-                  context.read<CharacterProvider>().setFavoriteLocally(
-                    character.id,
-                    false,
-                  );
+                  context
+                      .read<CharacterProvider>()
+                      .setFavoriteLocally(character.id, false);
                 },
               );
             },

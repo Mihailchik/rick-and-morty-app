@@ -14,12 +14,18 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = [const HomeScreen(), const FavoritesScreen()];
+  final List<Widget> _screens = [
+    const HomeScreen(),
+    const FavoritesScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _screens,
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: (index) {
@@ -27,14 +33,20 @@ class _MainScreenState extends State<MainScreen> {
             _currentIndex = index;
           });
 
-          // Если перешли на экран Избранного - обновляем его список
           if (index == 1) {
             context.read<FavoritesProvider>().loadFavorites();
           }
         },
+        // Используем Rounded иконки для соответствия стилю
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'Characters'),
-          BottomNavigationBarItem(icon: Icon(Icons.star), label: 'Favorites'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people_alt_rounded), // Новая иконка "Персонажи"
+            label: 'Characters',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.star_rounded), // Rounded звезда
+            label: 'Favorites',
+          ),
         ],
       ),
     );
