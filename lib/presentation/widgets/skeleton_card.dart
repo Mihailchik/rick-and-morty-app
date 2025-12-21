@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/core_theme.dart';
 
 class SkeletonCard extends StatefulWidget {
   const SkeletonCard({super.key});
@@ -33,6 +34,10 @@ class _SkeletonCardState extends State<SkeletonCard>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final shimmerBase =
+        isDark ? AppColors.shimmerBaseDark : AppColors.shimmerBase;
+
     return FadeTransition(
       opacity: _animation,
       child: Container(
@@ -55,8 +60,7 @@ class _SkeletonCardState extends State<SkeletonCard>
               flex: 4,
               child: Container(
                 decoration: BoxDecoration(
-                  // ignore: deprecated_member_use
-                  color: Colors.grey.withOpacity(0.1),
+                  color: shimmerBase,
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(28)),
                 ),
@@ -65,7 +69,7 @@ class _SkeletonCardState extends State<SkeletonCard>
             Expanded(
               flex: 3,
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(AppDimens.paddingM),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -73,8 +77,9 @@ class _SkeletonCardState extends State<SkeletonCard>
                       width: double.infinity,
                       height: 18,
                       decoration: BoxDecoration(
-                        // ignore: deprecated_member_use
-                        color: Colors.grey.withOpacity(0.1),
+                        color: isDark
+                            ? AppColors.shimmerBaseDark
+                            : AppColors.shimmerBase,
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
@@ -83,8 +88,9 @@ class _SkeletonCardState extends State<SkeletonCard>
                       width: 100,
                       height: 12,
                       decoration: BoxDecoration(
-                        // ignore: deprecated_member_use
-                        color: Colors.grey.withOpacity(0.1),
+                        color: isDark
+                            ? AppColors.shimmerBaseDark
+                            : AppColors.shimmerBase,
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),

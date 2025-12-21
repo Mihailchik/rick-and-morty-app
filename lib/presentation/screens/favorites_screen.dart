@@ -4,6 +4,7 @@ import '../providers/character_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/character_card.dart';
+import '../../core/theme/core_theme.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -41,24 +42,89 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               );
             },
           ),
-          PopupMenuButton<SortOption>(
-            onSelected: (option) {
-              context.read<FavoritesProvider>().setSortOption(option);
+          Consumer<FavoritesProvider>(
+            builder: (context, provider, _) {
+              return PopupMenuButton<SortOption>(
+                icon: const Icon(Icons.sort_rounded),
+                color: Theme.of(context).cardColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDimens.radiusM),
+                ),
+                onSelected: (option) {
+                  provider.setSortOption(option);
+                },
+                itemBuilder: (context) {
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  return [
+                    PopupMenuItem(
+                      value: SortOption.name,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Name',
+                              style: AppTextStyles.body.copyWith(
+                                color: provider.currentSort == SortOption.name
+                                    ? (isDark
+                                        ? AppColors.textDark
+                                        : AppColors.textLight) // Active
+                                    : AppColors.textGrey, // Inactive
+                                fontWeight:
+                                    provider.currentSort == SortOption.name
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                          if (provider.currentSort == SortOption.name)
+                            Icon(
+                              Icons.check_rounded,
+                              color: isDark
+                                  ? AppColors.textDark
+                                  : AppColors.textLight,
+                              size: 20,
+                            ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: SortOption.status,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Status',
+                              style: AppTextStyles.body.copyWith(
+                                color: provider.currentSort == SortOption.status
+                                    ? (isDark
+                                        ? AppColors.textDark
+                                        : AppColors.textLight)
+                                    : AppColors.textGrey,
+                                fontWeight:
+                                    provider.currentSort == SortOption.status
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                              ),
+                            ),
+                          ),
+                          if (provider.currentSort == SortOption.status)
+                            Icon(
+                              Icons.check_rounded,
+                              color: isDark
+                                  ? AppColors.textDark
+                                  : AppColors.textLight,
+                              size: 20,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ];
+                },
+              );
             },
-            icon: const Icon(Icons.sort_rounded),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: SortOption.name,
-                child: Text('Sort by Name'),
-              ),
-              const PopupMenuItem(
-                value: SortOption.status,
-                child: Text('Sort by Status'),
-              ),
-            ],
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Consumer<FavoritesProvider>(
@@ -68,17 +134,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.favorite_border_rounded,
-                      size: 64, color: Colors.grey[400]),
+                  const Icon(Icons.favorite_border_rounded,
+                      size: 64, color: AppColors.textGrey),
                   const SizedBox(height: 16),
                   Text(
                     'No favorites yet',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey[500],
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.40,
-                      fontFamily: 'SF Pro',
+                    style: AppTextStyles.title.copyWith(
+                      color: AppColors.textGrey,
                     ),
                   ),
                 ],
@@ -92,9 +154,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               crossAxisCount: MediaQuery.of(context).size.width > 900
                   ? 4
                   : (MediaQuery.of(context).size.width > 600 ? 3 : 2),
-              childAspectRatio: 0.62,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 20,
+              childAspectRatio: 0.58,
+              crossAxisSpacing: AppDimens.gridSpacing,
+              mainAxisSpacing: AppDimens.gridAxisSpacing,
             ),
             itemCount: provider.favorites.length,
             itemBuilder: (context, index) {

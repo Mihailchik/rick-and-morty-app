@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../models/character.dart';
+import '../models/character_model.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -41,7 +41,7 @@ class DatabaseHelper {
     ''');
   }
 
-  Future<void> insertCharacter(Character character) async {
+  Future<void> insertCharacter(CharacterModel character) async {
     final db = await instance.database;
 
     final existing = await db.query(
@@ -66,13 +66,13 @@ class DatabaseHelper {
     }
   }
 
-  Future<void> insertBatch(List<Character> characters) async {
+  Future<void> insertBatch(List<CharacterModel> characters) async {
     for (var char in characters) {
       await insertCharacter(char);
     }
   }
 
-  Future<List<Character>> getCharacters(
+  Future<List<CharacterModel>> getCharacters(
       {int limit = 20, int offset = 0}) async {
     final db = await instance.database;
     final result = await db.query(
@@ -81,10 +81,10 @@ class DatabaseHelper {
       offset: offset,
       orderBy: 'id ASC',
     );
-    return result.map((json) => Character.fromMap(json)).toList();
+    return result.map((json) => CharacterModel.fromMap(json)).toList();
   }
 
-  Future<List<Character>> getFavorites() async {
+  Future<List<CharacterModel>> getFavorites() async {
     final db = await instance.database;
     final result = await db.query(
       'characters',
@@ -92,7 +92,7 @@ class DatabaseHelper {
       whereArgs: [1],
       orderBy: 'name ASC',
     );
-    return result.map((json) => Character.fromMap(json)).toList();
+    return result.map((json) => CharacterModel.fromMap(json)).toList();
   }
 
   Future<void> toggleFavorite(int id, bool isFav) async {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../data/models/character.dart';
-import '../../data/repositories/character_repository.dart';
+import '../../domain/entities/character.dart';
+import '../../domain/repositories/character_repository.dart';
 
 class CharacterProvider extends ChangeNotifier {
   final CharacterRepository _repository;
