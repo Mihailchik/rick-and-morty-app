@@ -45,3 +45,4 @@ app.*.map.json
 /android/app/release
 analysis_options.yaml
 SPECIFICATION.md
+TODO.md
