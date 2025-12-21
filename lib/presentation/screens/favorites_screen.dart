@@ -88,8 +88,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
           return GridView.builder(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: MediaQuery.of(context).size.width > 900
+                  ? 4
+                  : (MediaQuery.of(context).size.width > 600 ? 3 : 2),
               childAspectRatio: 0.62,
               crossAxisSpacing: 16,
               mainAxisSpacing: 20,

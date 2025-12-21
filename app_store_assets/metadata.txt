@@ -1,0 +1,35 @@
+APP NAME (30 chars max):
+Rick & Wiki: Explorer
+
+SUBTITLE (30 chars max):
+Characters, Locations & More
+
+KEYWORDS (100 chars max, comma separated):
+rick,morty,wiki,guide,characters,episodes,locations,portal,science,cartoon,tracker,reference
+
+PROMOTIONAL TEXT (170 chars max):
+Explore the entire Rick and Morty universe! detailed character bios, location info, and episode guides at your fingertips.
+
+DESCRIPTION:
+Dive into the multiverse with the ultimate Rick and Morty companion app! 
+
+Whether you're a seasoned fan or just starting your journey, this app provides the most comprehensive database of your favorite characters, locations, and episodes.
+
+Features:
+• Character Database: Browse hundreds of characters with detailed information, status, and origin.
+• Location Tracker: Discover the strange and wonderful worlds visited by the duo.
+• Episode Guide: Keep track of every adventure across all seasons.
+• Favorites: Save your top characters for quick access.
+• Dark Mode: Easy on the eyes for late-night binging sessions.
+• Search & Filter: Instantly find exactly what you're looking for.
+
+Completely free and ad-free. Wubba Lubba Dub Dub!
+
+SUPPORT URL:
+https://github.com/[YOUR_USERNAME]/[REPO_NAME] (or your personal website)
+
+MARKETING URL (Optional):
+https://github.com/[YOUR_USERNAME]/[REPO_NAME]
+
+COPYRIGHT:
+2025 [YOUR NAME / COMPANY NAME]
