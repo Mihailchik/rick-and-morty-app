@@ -1,22 +1,25 @@
 import 'package:flutter/foundation.dart';
+import '../../domain/repositories/character_repository.dart';
+import '../../domain/entities/character.dart';
 import '../local/database_helper.dart';
-import '../models/character.dart';
 import '../remote/api_service.dart';
 
-class CharacterRepository {
+class CharacterRepositoryImpl implements CharacterRepository {
   final ApiService _apiService;
   final DatabaseHelper _dbHelper;
 
-  CharacterRepository({
+  CharacterRepositoryImpl({
     required ApiService apiService,
     required DatabaseHelper dbHelper,
   })  : _apiService = apiService,
         _dbHelper = dbHelper;
 
+  @override
   Future<List<Character>> getCachedCharacters(int page) async {
     return await _dbHelper.getCharacters(limit: 20, offset: (page - 1) * 20);
   }
 
+  @override
   Future<List<Character>> getRemoteCharacters(int page) async {
     try {
       final remoteCharacters = await _apiService.fetchCharacters(page);
@@ -28,10 +31,12 @@ class CharacterRepository {
     }
   }
 
+  @override
   Future<void> setFavorite(int id, bool isFavorite) async {
     await _dbHelper.toggleFavorite(id, isFavorite);
   }
 
+  @override
   Future<List<Character>> getFavorites() async {
     return await _dbHelper.getFavorites();
   }

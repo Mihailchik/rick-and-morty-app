@@ -1,28 +1,20 @@
-class Character {
-  final int id;
-  final String name;
-  final String status;
-  final String species;
-  final String gender;
-  final String image;
-  final String origin;
-  final String location;
-  bool isFavorite;
+import '../../domain/entities/character.dart';
 
-  Character({
-    required this.id,
-    required this.name,
-    required this.status,
-    required this.species,
-    required this.gender,
-    required this.image,
-    required this.origin,
-    required this.location,
-    this.isFavorite = false,
+class CharacterModel extends Character {
+  CharacterModel({
+    required super.id,
+    required super.name,
+    required super.status,
+    required super.species,
+    required super.gender,
+    required super.image,
+    required super.origin,
+    required super.location,
+    super.isFavorite,
   });
 
-  factory Character.fromJson(Map<String, dynamic> json) {
-    return Character(
+  factory CharacterModel.fromJson(Map<String, dynamic> json) {
+    return CharacterModel(
       id: json['id'] as int,
       name: json['name'] as String,
       status: json['status'] as String,
@@ -36,8 +28,8 @@ class Character {
     );
   }
 
-  factory Character.fromMap(Map<String, dynamic> map) {
-    return Character(
+  factory CharacterModel.fromMap(Map<String, dynamic> map) {
+    return CharacterModel(
       id: map['id'] as int,
       name: map['name'] as String,
       status: map['status'] as String,

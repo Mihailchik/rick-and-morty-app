@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../../data/models/character.dart';
+import '../../domain/entities/character.dart';
+import '../../core/theme/core_theme.dart';
 
 class CharacterCard extends StatelessWidget {
   final Character character;
@@ -16,31 +17,14 @@ class CharacterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final backgroundColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-
-    final headlineStyle = TextStyle(
-      color: isDark ? Colors.white : const Color(0xFF595959),
-      fontSize: 17,
-      fontFamily: 'SF Pro',
-      fontWeight: FontWeight.w700,
-      height: 1.1,
-      letterSpacing: -0.40,
-    );
-
-    final baseStyle = TextStyle(
-      color: isDark ? Colors.grey[400] : const Color(0xFFB2B2B2),
-      fontSize: 12,
-      fontFamily: 'SF Pro',
-      fontWeight: FontWeight.w700,
-      height: 1.2,
-      letterSpacing: -0.40,
-    );
+    final backgroundColor = isDark ? AppColors.cardDark : AppColors.cardLight;
 
     return Container(
       decoration: ShapeDecoration(
         color: backgroundColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius:
+              BorderRadius.circular(28), // Keeping specific card radius
         ),
         shadows: const [
           BoxShadow(
@@ -64,7 +48,9 @@ class CharacterCard extends StatelessWidget {
                     imageUrl: character.image,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
-                      color: isDark ? Colors.grey[800] : Colors.grey[200],
+                      color: isDark
+                          ? const Color(0xFF2C2C2E)
+                          : const Color(0xFFE0E0E0),
                       child: const Center(child: CircularProgressIndicator()),
                     ),
                     errorWidget: (context, url, error) =>
@@ -75,7 +61,7 @@ class CharacterCard extends StatelessWidget {
                   flex: 3,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 12.0),
+                        horizontal: AppDimens.paddingM, vertical: 8.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -85,7 +71,7 @@ class CharacterCard extends StatelessWidget {
                           children: [
                             Text(
                               character.name,
-                              style: headlineStyle,
+                              style: AppTextStyles.title.copyWith(fontSize: 17),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -93,11 +79,17 @@ class CharacterCard extends StatelessWidget {
                             Row(
                               children: [
                                 _buildStatusDot(character.status),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: AppDimens.paddingS),
                                 Expanded(
                                   child: Text(
                                     '${character.status} • ${character.species}',
-                                    style: baseStyle,
+                                    style: AppTextStyles.caption.copyWith(
+                                      color: isDark
+                                          ? AppColors.textGrey
+                                          : const Color(0xFFB2B2B2),
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -113,14 +105,16 @@ class CharacterCard extends StatelessWidget {
                           children: [
                             Text(
                               'Origin: ${character.origin}',
-                              style: baseStyle.copyWith(fontSize: 11),
+                              style:
+                                  AppTextStyles.caption.copyWith(fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Loc: ${character.location}',
-                              style: baseStyle.copyWith(fontSize: 11),
+                              style:
+                                  AppTextStyles.caption.copyWith(fontSize: 11),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -141,13 +135,13 @@ class CharacterCard extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                      // ignore: deprecated_member_use
-                      color: Colors.white.withOpacity(0.9),
+                      color: isDark
+                          ? AppColors.cardDark.withValues(alpha: 0.8)
+                          : Colors.white.withValues(alpha: 0.9),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          // ignore: deprecated_member_use
-                          color: Colors.black.withOpacity(0.1),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         )
@@ -159,7 +153,8 @@ class CharacterCard extends StatelessWidget {
                       return ScaleTransition(
                         scale: CurvedAnimation(
                           parent: animation,
-                          curve: Curves.elasticOut, // Эффект пружины
+                          curve:
+                              Curves.elasticOut, // Эффект пружинки при нажатии
                           reverseCurve: Curves.easeIn,
                         ),
                         child: child,
@@ -169,11 +164,11 @@ class CharacterCard extends StatelessWidget {
                       character.isFavorite
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,
-                      // Важно: ключ нужен, чтобы Flutter понял, что иконка сменилась
+                      // Важно: ключ нужен чтобы анимация срабатывала при смене состояния
                       key: ValueKey<bool>(character.isFavorite),
                       color: character.isFavorite
-                          ? (isDark ? Colors.white : const Color(0xFF595959))
-                          : Colors.grey[400],
+                          ? (isDark ? Colors.white : Colors.black)
+                          : (isDark ? Colors.grey[400] : Colors.grey[400]),
                       size: 22,
                     ),
                   ),
@@ -190,10 +185,10 @@ class CharacterCard extends StatelessWidget {
     Color color = const Color(0xFFB0BEC5); // Default grey
     switch (status.toLowerCase()) {
       case 'alive':
-        color = const Color(0xFF00C853);
+        color = AppColors.success;
         break;
       case 'dead':
-        color = const Color(0xFFFF3D00);
+        color = AppColors.error;
         break;
     }
 

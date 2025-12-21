@@ -4,6 +4,7 @@ import '../providers/character_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/character_card.dart';
 import '../widgets/skeleton_card.dart';
+import '../../core/theme/core_theme.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -72,8 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? 4
                     : (MediaQuery.of(context).size.width > 600 ? 3 : 2),
                 childAspectRatio: 0.62,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 20,
+                crossAxisSpacing: AppDimens.gridSpacing,
+                mainAxisSpacing: AppDimens.gridAxisSpacing,
               ),
               itemCount: 6,
               itemBuilder: (context, index) => const SkeletonCard(),
@@ -83,45 +84,38 @@ class _HomeScreenState extends State<HomeScreen> {
           if (provider.characters.isEmpty && provider.error != null) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(32.0),
+                padding: const EdgeInsets.all(AppDimens.paddingXL),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(AppDimens.paddingL),
                       decoration: BoxDecoration(
-                        // ignore: deprecated_member_use
-                        color: Colors.grey.withOpacity(0.1),
+                        color: AppColors.textGrey.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.wifi_off_rounded,
-                          size: 48, color: Colors.grey[500]),
+                      child: const Icon(Icons.wifi_off_rounded,
+                          size: 48, color: AppColors.textGrey),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppDimens.paddingL),
                     Text(
                       'Oops, something went wrong',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.40,
+                      style: AppTextStyles.title.copyWith(
                         color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontFamily: 'SF Pro',
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppDimens.paddingS),
                     Text(
                       provider.error.toString().replaceFirst('Exception: ', ''),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: AppTextStyles.caption.copyWith(
                         fontSize: 14,
-                        color: Colors.grey[500],
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'SF Pro',
+                        color: AppColors.textGrey,
                         height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: AppDimens.paddingXL),
                     SizedBox(
                       width: double.infinity,
                       height: 56,
@@ -129,26 +123,22 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.white
-                                  : const Color(0xFF1E1E1E),
+                                  ? AppColors.cardLight
+                                  : AppColors.cardDark,
                           foregroundColor:
                               Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.black
-                                  : Colors.white,
+                                  ? AppColors.textLight
+                                  : AppColors.textDark,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius:
+                                BorderRadius.circular(AppDimens.radiusM),
                           ),
                           elevation: 0,
                         ),
                         onPressed: () => provider.loadCharacters(refresh: true),
                         child: const Text(
                           'Try Again',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.40,
-                            fontFamily: 'SF Pro',
-                          ),
+                          style: AppTextStyles.button,
                         ),
                       ),
                     ),
@@ -160,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           return RefreshIndicator(
             onRefresh: () => provider.loadCharacters(refresh: true),
-            color: const Color(0xFF595959),
+            color: AppColors.textLight,
             child: GridView.builder(
               controller: _scrollController,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -168,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisCount: MediaQuery.of(context).size.width > 900
                     ? 4
                     : (MediaQuery.of(context).size.width > 600 ? 3 : 2),
-                childAspectRatio: 0.62,
+                childAspectRatio: 0.58,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 20,
               ),
