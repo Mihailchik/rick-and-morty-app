@@ -77,3 +77,9 @@ lib/
 *   [x] Обработка ошибок.
 *   [x] Поддержка темной темы (с переключателем).
 *   [x] Кастомные анимации при добавлении/удалении избранных.
+
+## Скриншоты
+
+| Главный экран | Меню сортировки | Избранное |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/screenshot_1.png" width="300" /> | <img src="docs/screenshots/screenshot_2.png" width="300" /> | <img src="docs/screenshots/screenshot_3.png" width="300" /> |
