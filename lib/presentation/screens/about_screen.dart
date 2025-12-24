@@ -84,6 +84,11 @@ class AboutScreen extends StatelessWidget {
                   'This application uses the open source Rick and Morty API which uses a BSD license.',
                   style: AppTextStyles.body.copyWith(height: 1.5, fontSize: 14),
                 ),
+                const SizedBox(height: 16),
+                Text(
+                  'Data provided by Rick and Morty API, which aggregates data from the Rick and Morty Wiki under the CC-BY-SA 3.0 license.',
+                  style: AppTextStyles.body.copyWith(height: 1.5, fontSize: 14),
+                ),
               ],
             ),
             const SizedBox(height: AppDimens.paddingL),

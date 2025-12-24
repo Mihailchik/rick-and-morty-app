@@ -60,7 +60,7 @@ class _MainScreenState extends State<MainScreen> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'This application uses the open source Rick and Morty API which uses a BSD license.',
+              'This application uses the open source Rick and Morty API (BSD license) and data from the Rick and Morty Wiki (CC-BY-SA 3.0).',
               style: TextStyle(height: 1.5),
             ),
             const SizedBox(height: 16),
