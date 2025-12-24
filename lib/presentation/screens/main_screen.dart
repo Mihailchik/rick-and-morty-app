@@ -4,6 +4,9 @@ import '../providers/favorites_provider.dart';
 import 'favorites_screen.dart';
 import 'home_screen.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/core_theme.dart';
+
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -18,6 +21,70 @@ class _MainScreenState extends State<MainScreen> {
     const HomeScreen(),
     const FavoritesScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDisclaimer();
+    });
+  }
+
+  Future<void> _checkDisclaimer() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeen = prefs.getBool('has_seen_disclaimer') ?? false;
+
+    if (!hasSeen && mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => _buildDisclaimerDialog(context),
+      );
+    }
+  }
+
+  Widget _buildDisclaimerDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AlertDialog(
+      backgroundColor: isDark ? AppColors.cardDark : AppColors.cardLight,
+      title: const Text('Disclaimer'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Rick and Morty is created by Justin Roiland and Dan Harmon for Adult Swim. '
+              'The data and images are used without claim of ownership and belong to their respective owners.',
+              style: TextStyle(height: 1.5),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'This application uses the open source Rick and Morty API which uses a BSD license.',
+              style: TextStyle(height: 1.5),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'This is a fan-made application.',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setBool('has_seen_disclaimer', true);
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: const Text('I Understand'),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -5,6 +5,7 @@ import '../providers/theme_provider.dart';
 import '../widgets/character_card.dart';
 import '../widgets/skeleton_card.dart';
 import '../../core/theme/core_theme.dart';
+import 'about_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -58,6 +59,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   final isDark = themeProvider.themeMode == ThemeMode.dark;
                   themeProvider.toggleTheme(!isDark);
                 },
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.info_outline_rounded),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => const AboutScreen()),
               );
             },
           ),
